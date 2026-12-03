@@ -1,0 +1,451 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public social profile for a Vyro user without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the profile owner." },
+        "username": { "type": "string", "description": "Unique public handle (3-24 chars, lowercase letters, digits, underscores)." },
+        "usernameLower": { "type": "string", "description": "Lowercase normalized username for lookup." },
+        "fullName": { "type": "string", "description": "User display name." },
+        "bio": { "type": "string", "description": "Optional user biography." },
+        "location": { "type": "string", "description": "Optional city or region." },
+        "website": { "type": "string", "description": "Optional website URL." },
+        "avatarData": { "type": "string", "description": "Optional avatar URL or compact JPEG data URI." },
+        "privateAccount": { "type": "boolean", "description": "Whether follow requests require approval." },
+        "followersCount": { "type": "integer", "description": "Denormalized count of accepted followers." },
+        "followingCount": { "type": "integer", "description": "Denormalized count of accepted following." },
+        "postsCount": { "type": "integer", "description": "Denormalized count of published posts." },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended", "banned"], "description": "Moderation account status." },
+        "showActivityStatus": { "type": "boolean", "description": "Whether online/last seen status is shown." },
+        "allowMessagesFrom": { "type": "string", "enum": ["everyone", "followers", "nobody"], "description": "DM permission setting." },
+        "allowCommentsFrom": { "type": "string", "enum": ["everyone", "followers", "nobody"], "description": "Comment permission setting." },
+        "storyPrivacy": { "type": "string", "enum": ["public", "followers"], "description": "Default story audience." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of profile creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "username", "usernameLower", "fullName", "privateAccount", "followersCount", "followingCount", "postsCount", "accountStatus", "showActivityStatus", "allowMessagesFrom", "allowCommentsFrom", "storyPrivacy", "createdAt", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Atomic unique username registry mapping lowercase handles to UIDs.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "createdAt"]
+    },
+    "PrivateAccountInfo": {
+      "title": "PrivateAccountInfo",
+      "description": "Owner-only PII (email, verified phone number), linked sign-in providers, age verification, terms consent, and notification preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "phoneVerified": { "type": "boolean" },
+        "linkedProviders": { "type": "array" },
+        "ageVerified": { "type": "boolean" },
+        "birthYear": { "type": "integer" },
+        "tosAccepted": { "type": "boolean" },
+        "notifyLikes": { "type": "boolean" },
+        "notifyComments": { "type": "boolean" },
+        "notifyFollows": { "type": "boolean" },
+        "notifyMessages": { "type": "boolean" },
+        "notifyAnnouncements": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "ageVerified", "birthYear", "tosAccepted", "notifyLikes", "notifyComments", "notifyFollows", "notifyMessages", "notifyAnnouncements", "createdAt", "updatedAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Social feed post supporting single photo, multi-photo carousel, video card, or styled text post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "array" },
+        "mediaItems": { "type": "array" },
+        "mediaType": { "type": "string", "enum": ["photo", "carousel", "video", "text"] },
+        "accentKey": { "type": "string" },
+        "location": { "type": "string" },
+        "taggedUsernames": { "type": "array" },
+        "visibility": { "type": "string", "enum": ["public", "followers", "private"] },
+        "status": { "type": "string", "enum": ["published", "draft", "removed"] },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "savesCount": { "type": "integer" },
+        "sharesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorUsername", "authorName", "caption", "hashtags", "mediaItems", "mediaType", "accentKey", "taggedUsernames", "visibility", "status", "likesCount", "commentsCount", "savesCount", "sharesCount", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment or threaded reply on a post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "text": { "type": "string" },
+        "parentCommentId": { "type": "string" },
+        "likesCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorUsername", "authorName", "text", "likesCount", "status", "createdAt", "updatedAt"]
+    },
+    "LikeRecord": {
+      "title": "LikeRecord",
+      "description": "Deduplicated like record keyed by userId.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetId", "createdAt"]
+    },
+    "Reel": {
+      "title": "Reel",
+      "description": "Vertical short-form Vyro Reel with media, audio label, and engagement counters.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "array" },
+        "mediaData": { "type": "string" },
+        "audioTitle": { "type": "string" },
+        "accentKey": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "status": { "type": "string", "enum": ["published", "removed"] },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "viewsCount": { "type": "integer" },
+        "savesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorUsername", "authorName", "caption", "hashtags", "audioTitle", "accentKey", "durationSec", "status", "likesCount", "commentsCount", "viewsCount", "savesCount", "createdAt", "updatedAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "24-hour ephemeral Vyro Story (photo or text).",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "storyType": { "type": "string", "enum": ["photo", "text"] },
+        "mediaData": { "type": "string" },
+        "textContent": { "type": "string" },
+        "gradientKey": { "type": "string" },
+        "musicLabel": { "type": "string" },
+        "privacy": { "type": "string", "enum": ["public", "followers"] },
+        "status": { "type": "string", "enum": ["active", "expired"] },
+        "expiresAtMillis": { "type": "integer" },
+        "viewsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorUsername", "authorName", "storyType", "gradientKey", "privacy", "status", "expiresAtMillis", "viewsCount", "createdAt", "updatedAt"]
+    },
+    "StoryView": {
+      "title": "StoryView",
+      "description": "Story view and optional reaction record.",
+      "type": "object",
+      "properties": {
+        "storyId": { "type": "string" },
+        "storyAuthorId": { "type": "string" },
+        "viewerId": { "type": "string" },
+        "viewerUsername": { "type": "string" },
+        "viewerName": { "type": "string" },
+        "reaction": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storyId", "storyAuthorId", "viewerId", "viewerUsername", "viewerName", "createdAt", "updatedAt"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Deduplicated follow relationship or private follow request.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string" },
+        "followingId": { "type": "string" },
+        "followerUsername": { "type": "string" },
+        "followerName": { "type": "string" },
+        "followingUsername": { "type": "string" },
+        "followingName": { "type": "string" },
+        "status": { "type": "string", "enum": ["accepted", "pending"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "followingId", "followerUsername", "followerName", "followingUsername", "followingName", "status", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1:1 direct message conversation.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "participantUsernames": { "type": "object" },
+        "lastMessage": { "type": "string" },
+        "lastSenderId": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "request"] },
+        "typingUserId": { "type": "string" },
+        "mutedBy": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "participantNames", "participantUsernames", "lastMessage", "lastSenderId", "status", "mutedBy", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Direct message inside a conversation with denormalized participantIds.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "participantIds": { "type": "array" },
+        "text": { "type": "string" },
+        "mediaData": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["text", "photo"] },
+        "readBy": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "participantIds", "text", "messageType", "readBy", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app user notification.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string" },
+        "actorId": { "type": "string" },
+        "actorUsername": { "type": "string" },
+        "actorName": { "type": "string" },
+        "type": { "type": "string", "enum": ["like", "comment", "reply", "follow", "follow_request", "follow_accepted", "mention", "story_reply", "message", "announcement"] },
+        "targetId": { "type": "string" },
+        "message": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "actorId", "actorUsername", "actorName", "type", "message", "read", "createdAt"]
+    },
+    "SavedPost": {
+      "title": "SavedPost",
+      "description": "Private saved bookmark visible only to the account owner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "collectionId": { "type": "string" },
+        "postCaption": { "type": "string" },
+        "postAuthorUsername": { "type": "string" },
+        "postMediaPreview": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "collectionId", "postCaption", "postAuthorUsername", "createdAt"]
+    },
+    "SavedCollection": {
+      "title": "SavedCollection",
+      "description": "Private folder for organizing saved posts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "itemCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "itemCount", "createdAt", "updatedAt"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Private block entry owned by the blocker.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "blockedUserId": { "type": "string" },
+        "blockedUsername": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "blockedUserId", "blockedUsername", "createdAt"]
+    },
+    "MutedUser": {
+      "title": "MutedUser",
+      "description": "Private mute entry owned by the muter.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mutedUserId": { "type": "string" },
+        "mutedUsername": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mutedUserId", "mutedUsername", "createdAt"]
+    },
+    "HiddenPost": {
+      "title": "HiddenPost",
+      "description": "Private hidden post record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Moderation report for users, posts, reels, comments, or conversations.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["user", "post", "reel", "comment", "conversation"] },
+        "targetId": { "type": "string" },
+        "reason": { "type": "string", "enum": ["spam", "harassment", "hate", "nudity", "violence", "fake_account", "copyright", "other"] },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Platform-wide announcement authored by an admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "authorId": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "authorId", "active", "createdAt", "updatedAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable admin moderation audit log.",
+      "type": "object",
+      "properties": {
+        "adminId": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminId", "action", "targetType", "targetId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public social profiles without PII."
+    },
+    "/usernames/{usernameLower}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Unique username reservation registry."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateAccountInfo" },
+      "description": "Owner-only PII, age verification, terms consent, and notification preferences."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Social feed posts."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments and threaded replies on a post."
+    },
+    "/posts/{postId}/likes/{likeUserId}": {
+      "schema": { "$ref": "#/entities/LikeRecord" },
+      "description": "Deduplicated post likes keyed by userId."
+    },
+    "/reels/{reelId}": {
+      "schema": { "$ref": "#/entities/Reel" },
+      "description": "Short-form vertical reels."
+    },
+    "/reels/{reelId}/likes/{likeUserId}": {
+      "schema": { "$ref": "#/entities/LikeRecord" },
+      "description": "Deduplicated reel likes keyed by userId."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "24-hour ephemeral stories."
+    },
+    "/stories/{storyId}/views/{viewerId}": {
+      "schema": { "$ref": "#/entities/StoryView" },
+      "description": "Story view and reaction records."
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/Follow" },
+      "description": "Follow relationships and private account follow requests."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private 1:1 direct message conversations."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages within a 1:1 conversation."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "In-app notifications for a user."
+    },
+    "/users/{userId}/savedPosts/{postId}": {
+      "schema": { "$ref": "#/entities/SavedPost" },
+      "description": "Private saved posts visible only to owner."
+    },
+    "/users/{userId}/collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/SavedCollection" },
+      "description": "Private saved collections owned by user."
+    },
+    "/users/{userId}/blockedUsers/{blockedUid}": {
+      "schema": { "$ref": "#/entities/BlockedUser" },
+      "description": "Blocked user list owned by user."
+    },
+    "/users/{userId}/mutedUsers/{mutedUid}": {
+      "schema": { "$ref": "#/entities/MutedUser" },
+      "description": "Muted user list owned by user."
+    },
+    "/users/{userId}/hiddenPosts/{postId}": {
+      "schema": { "$ref": "#/entities/HiddenPost" },
+      "description": "Hidden posts list owned by user."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Safety and content moderation reports."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Admin announcements."
+    },
+    "/adminLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Immutable admin moderation audit trail."
+    }
+  }
+}

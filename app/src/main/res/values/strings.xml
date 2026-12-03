@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Vyreel</string>
+    <string name="brand_tagline">Connect • Create • Share</string>
+    <string name="brand_message">Your World. Your People. Your Moments.</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="sign_in_mobile">Continue with Mobile Number</string>
+    <string name="send_otp">Send OTP</string>
+    <string name="verify_otp">Verify OTP</string>
+    <string name="resend_otp">Resend OTP</string>
+    <string name="cd_google_logo">Google icon</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_create">Create</string>
+    <string name="nav_reels">Reels</string>
+    <string name="nav_profile">Profile</string>
+    <string name="cd_vyro_logo">VYREEL emblem</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_messages">Direct messages</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_like">Like</string>
+    <string name="cd_comment">Comment</string>
+    <string name="cd_share">Share</string>
+    <string name="cd_save">Save bookmark</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_settings">Settings</string>
+</resources>

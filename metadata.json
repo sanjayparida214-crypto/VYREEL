@@ -1,0 +1,6 @@
+{
+  "name": "Vyreel",
+  "description": "Connect, create, and share moments with VYREEL — a modern social media platform with feeds, reels, stories, direct messages, and discovery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
